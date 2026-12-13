@@ -427,7 +427,7 @@ function makeAvatar(){
 const CH={ok:false};
 // Motion-captured rig (idle/walk/run) dressed as a casual young Asian man: body parts are attached to the rig's bones.
 function loadCharacter(){if(!THREE.GLTFLoader)return;
- new THREE.GLTFLoader().load('models/rig.glb',ga=>{const m=ga.scene;const B={};
+ new THREE.GLTFLoader().load('models/rig.json',ga=>{const m=ga.scene;const B={};
   m.traverse(o=>{if(o.isBone)B[o.name.replace(/^mixamorig:?/,'')]=o;if(o.isMesh)o.visible=false});
   if(!B.Hips||!B.Head||!B.LeftUpLeg){return}
   const sv={p:avatar.position.clone(),r:avatar.rotation.y,v:avatar.visible};avatar.position.set(0,0,0);avatar.rotation.y=0;
