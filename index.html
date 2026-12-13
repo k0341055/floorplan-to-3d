@@ -132,7 +132,7 @@ body.ffs .pad{bottom:max(18px,env(safe-area-inset-bottom));right:max(18px,env(sa
 <div class="nums">
 <div class="num"><b id="nC">–</b><span>板下淨高（室內平頂只刷水泥漆）</span></div>
 <div class="num or"><b id="nB">–</b><span>大樑下淨高（走道、客廳後段）</span></div>
-<div class="num or"><b id="nb">–</b><span>小樑下淨高（臥室二、三交界）</span></div>
+<div class="num or"><b id="nb">–</b><span>小樑下淨高（書房、臥室三交界）</span></div>
 </div>
 <div class="sect" id="sect"></div>
 <p class="note">若裝冷氣、全熱交換機風管，通常還要再降 30–40 cm 做天花板。衛浴依建材表是矽酸鈣板平頂，以 2.4 m 表示。</p>
@@ -165,14 +165,15 @@ body.ffs .pad{bottom:max(18px,env(safe-area-inset-bottom));right:max(18px,env(sa
 <li><b>只有前端一面有對外開口。</b>陽台和臥室一的大面窗在同一側；臥室三和客餐廳看起來沒有對外窗，兩側都貼著鄰戶。</li>
 <li><b>客廳右側的柱子吃進 0.47 m</b>，電視只能掛在柱面上，推估的大樑也從這裡橫跨客廳。</li>
 <li><b>客廳很淺。</b>客餐廳含廚具進深只有 3.0 m。模型用 78 cm 深的沙發、25 cm 的薄電視櫃，進屋通道才有約 90 cm；換成一般 90 cm 深的沙發，通道會剩不到 80 cm。</li>
-<li><b>陽台房要留走道。</b>單人床靠左牆、衣櫃靠右，中間約 57 cm 才走得到陽台；若床改橫放，就會擋住往陽台的路。</li>
+<li><b>陽台房改成書房最好用。</b>放一張單人床再加衣櫃，往陽台的走道只剩約 57 cm；改成書桌靠左牆、書架靠右，中間有約 1 m 寬的路通到陽台。</li>
 <li><b>標準床放得進去但很緊。</b>臥室三進深 1.99 m，188 cm 雙人床床尾只剩約 11 cm；臥室一橫放雙人床，床尾離牆約 8 cm。</li>
 </ol>
-<p class="src">資料來源：晴空大地銷售手冊（標準層平面圖、傢俱配置圖、建材設備表）、建造執照（地上 27 層、建物高度 90.5 m、簷高 90.35 m）。樑的位置與深度、梯廳的鄰戶門位置未見於上述資料，為示意或推估。</p>
+<p class="src">資料來源：晴空大地銷售手冊（標準層平面圖、傢俱配置圖、建材設備表）、建造執照（地上 27 層、建物高度 90.5 m、簷高 90.35 m）。樑的位置與深度、梯廳的鄰戶門位置未見於上述資料，為示意或推估。人偶的動作捕捉動畫取自 three.js 官方範例（Mixamo）。</p>
 </section>
 
 <script src="https://cdn.jsdelivr.net/npm/three@0.128.0/build/three.min.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/controls/OrbitControls.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/loaders/GLTFLoader.js"></script>
 <script>
 {
 const CX=2.08,CZ=5.95,$=s=>document.querySelector(s),PI=Math.PI;
@@ -185,8 +186,8 @@ const PARTY=[0,1,2,12,13];
 const lintels=[[0.2,1.76,2.0,1.88],[3.35,3.48,4.11,3.60],[3.20,3.60,3.31,4.41],[3.20,5.71,3.31,6.52],[2.55,9.74,2.61,10.49],[2.77,11.83,3.70,11.95]];
 const cols=[[3.61,-0.66,4.81,0.78],[3.70,8.33,4.62,10.33]];
 const beams=[[-0.16,0.30,4.31,0.85,1],[3.92,0.78,4.45,8.33,1],[-0.16,9.05,3.70,9.70,1],[-0.16,4.32,3.31,4.62,0],[-0.16,0.85,0.14,9.05,0]];
-const zones=[['陽台',0,0,2.09,1.82],['臥室一（大面窗）',2.21,0.78,4.17,3.54],['臥室二（陽台房）',0,1.82,2.09,3.58],['臥室二（陽台房）',0,3.54,3.20,4.47],['走道',3.20,3.54,4.17,6.63],['臥室三（中間房）',0,4.47,3.20,6.58],['廚房',0,6.58,3.20,7.40],['客餐廳',0,7.40,4.17,9.69],['走道',3.20,6.58,4.17,7.40],['衛浴',0,9.69,2.58,11.10],['玄關',2.58,9.69,3.70,11.95],['電梯',-7.2,14.05,-5.8,15.8],['梯廳',-9.4,11.95,8.9,14.1]];
-const rooms=[{n:'陽台',x:1.02,z:0.9,w:2.05,d:1.76},{n:'臥室一（大面窗）',x:3.19,z:2.1,w:1.96,d:2.70},{n:'臥室二（陽台房）',x:1.05,z:2.9,w:2.09,d:2.53,a:6.21,s:'L 形：2.09×1.70＋3.20×0.83'},{n:'臥室三（中間房）',x:1.6,z:5.5,w:3.20,d:1.99},{n:'走道',x:3.74,z:5.1,w:0.86,d:3.03},{n:'客餐廳＋廚房',x:1.7,z:8.1,w:4.17,d:3.00,a:11.90,s:'扣柱 0.47×1.30'},{n:'衛浴',x:1.3,z:10.4,w:2.55,d:1.36,s:'含管道間'},{n:'玄關',x:3.17,z:10.8,w:0.93,d:2.09}];
+const zones=[['陽台',0,0,2.09,1.82],['臥室一（大面窗）',2.21,0.78,4.17,3.54],['書房（陽台房）',0,1.82,2.09,3.58],['書房（陽台房）',0,3.54,3.20,4.47],['走道',3.20,3.54,4.17,6.63],['臥室三（中間房）',0,4.47,3.20,6.58],['廚房',0,6.58,3.20,7.40],['客餐廳',0,7.40,4.17,9.69],['走道',3.20,6.58,4.17,7.40],['衛浴',0,9.69,2.58,11.10],['玄關',2.58,9.69,3.70,11.95],['電梯',-7.2,14.05,-5.8,15.8],['梯廳',-9.4,11.95,8.9,14.1]];
+const rooms=[{n:'陽台',x:1.02,z:0.9,w:2.05,d:1.76},{n:'臥室一（大面窗）',x:3.19,z:2.1,w:1.96,d:2.70},{n:'書房（陽台房）',x:1.05,z:2.9,w:2.09,d:2.53,a:6.21,s:'L 形：2.09×1.70＋3.20×0.83'},{n:'臥室三（中間房）',x:1.6,z:5.5,w:3.20,d:1.99},{n:'走道',x:3.74,z:5.1,w:0.86,d:3.03},{n:'客餐廳＋廚房',x:1.7,z:8.1,w:4.17,d:3.00,a:11.90,s:'扣柱 0.47×1.30'},{n:'衛浴',x:1.3,z:10.4,w:2.55,d:1.36,s:'含管道間'},{n:'玄關',x:3.17,z:10.8,w:0.93,d:2.09}];
 // lobby
 const CORR={x1:-9.3,x2:8.8,z1:11.95,z2:14.05};
 const CAR={x1:-7.1,x2:-5.9,z1:14.2,z2:15.7};
@@ -195,7 +196,7 @@ const HOME={x:3.235,z:12.0};
 const doors=[
  {n:'大門',hx:3.70,hz:11.89,len:0.93,a0:PI,a1:1.5*PI,t:0,main:1},
  {n:'臥室一的門',hx:4.11,hz:3.54,len:0.76,a0:PI,a1:1.5*PI,t:0},
- {n:'臥室二的門',hx:3.255,hz:4.41,len:0.81,a0:-0.5*PI,a1:-PI,t:0},
+ {n:'書房的門',hx:3.255,hz:4.41,len:0.81,a0:-0.5*PI,a1:-PI,t:0},
  {n:'臥室三的門',hx:3.255,hz:6.52,len:0.81,a0:-0.5*PI,a1:-PI,t:0},
  {n:'浴室門',hx:2.58,hz:9.74,len:0.75,a0:0.5*PI,a1:PI,t:0},
  {n:'陽台落地門',slide:1,x0:1.1,z:1.835,len:0.9,off:-0.85,t:0}
@@ -254,9 +255,11 @@ function build(){
  NM='盆栽';plant(0.3,0.3,0.9);plant(0.75,0.25,0.6);
  // ---------- furniture ----------
  const fab=c=>std(c,{roughness:1}),wd=std('#fff',{map:tex('wood',2,1),roughness:0.65}),wdk=std('#fff',{map:tex('woodd',2,1),roughness:0.6});
- NM='床';bed(2.21,0.90,4.09,2.42,'x',fab('#b9c7d1'));bed(0.02,4.53,1.54,6.41,'z',fab('#9e5651'));bed(0.02,2.53,0.93,4.41,'z',fab('#7f9fc4'));
- NM='衣櫃';wardrobe(2.21,2.90,3.30,3.48,'z+');wardrobe(1.50,2.25,2.09,3.40,'x-');wardrobe(2.62,4.60,3.20,5.65,'x-');
- NM='書桌';desk(0.02,1.92,0.60,2.48,'x');desk(1.75,4.55,2.55,5.05,'z');
+ NM='床';bed(2.21,0.90,4.09,2.42,'x',fab('#b9c7d1'));bed(0.02,4.53,1.54,6.41,'z',fab('#9e5651'));
+ NM='衣櫃';wardrobe(2.21,2.90,3.30,3.48,'z+');wardrobe(2.62,4.60,3.20,5.65,'x-');
+ NM='書桌';desk(0.02,2.55,0.64,3.95,'x');desk(1.75,4.55,2.55,5.05,'z');
+ NM='書架';shelf(1.75,2.25,2.09,3.45,2.0,'x-');shelf(0.02,4.07,1.0,4.41,0.9,'z-');
+ NM='盆栽';plant(0.28,2.15,0.8);
  // kitchen
  NM='廚具';box(0,6.63,1.99,7.22,0,0.82,std('#ffffff',{roughness:0.4}),1);box(0,6.61,1.99,7.25,0.82,0.86,std('#e9e6e0',{roughness:0.3}),0);
  box(0.15,6.75,0.75,7.15,0.86,0.87,std('#111',{roughness:0.2}),0);cyl(0.3,6.95,0.08,0.87,0.875,std('#444'),0);cyl(0.6,6.95,0.08,0.87,0.875,std('#444'),0);
@@ -349,6 +352,14 @@ function bed(x1,z1,x2,z2,ax,duvet){const fr=std('#fff',{map:tex('woodd',2,1),rou
  const pw=std('#ffffff',{roughness:1});
  if(ax=='x'){box(x1,z1,x1+0.06,z2,0,1.0,fr,0);box(x1+0.55,z1+0.02,x2-0.02,z2-0.02,0.5,0.56,duvet,0);const n=(z2-z1)>1.2?2:1,w=(z2-z1-0.1)/n;for(let i=0;i<n;i++)box(x1+0.1,z1+0.05+i*w,x1+0.45,z1+0.05+i*w+w-0.05,0.5,0.62,pw,0)}
  else{box(x1,z1,x2,z1+0.06,0,1.0,fr,0);box(x1+0.02,z1+0.55,x2-0.02,z2-0.02,0.5,0.56,duvet,0);const n=(x2-x1)>1.2?2:1,w=(x2-x1-0.1)/n;for(let i=0;i<n;i++)box(x1+0.05+i*w,z1+0.1,x1+0.05+i*w+w-0.05,z1+0.45,0.5,0.62,pw,0)}}
+function shelf(x1,z1,x2,z2,h,face){const m=std('#fff',{map:tex('wood',1,2),roughness:0.6}),bk=['#b5523b','#2f5d7c','#d9a441','#4f7d4a','#7a4b7a','#e6dfd2','#3c4346'];
+ const along=face[0]=='x',len=along?z2-z1:x2-x1,dep=along?x2-x1:z2-z1;
+ const back=along?(face[1]=='-'?[x2-0.02,z1,x2,z2]:[x1,z1,x1+0.02,z2]):(face[1]=='-'?[x1,z2-0.02,x2,z2]:[x1,z1,x2,z1+0.02]);
+ box(x1,z1,x2,z2,0,0.04,m,1);box(back[0],back[1],back[2],back[3],0,h,m,0);
+ if(along){box(x1,z1,x2,z1+0.02,0,h,m,0);box(x1,z2-0.02,x2,z2,0,h,m,0)}else{box(x1,z1,x1+0.02,z2,0,h,m,0);box(x2-0.02,z1,x2,z2,0,h,m,0)}
+ const n=Math.max(2,Math.round(h/0.38));for(let i=1;i<=n;i++){const y=i*h/n;box(x1,z1,x2,z2,y-0.02,y,m,0);if(i==n)break;
+  let p=0.03;while(p<len-0.08){const w=0.025+rnd()*0.035,hh=0.2+rnd()*0.1,c=std(bk[Math.floor(rnd()*bk.length)],{roughness:0.8});
+   if(along)box(x1+0.03,z1+p,x2-0.04,z1+p+w,y,y+Math.min(hh,h/n-0.04),c,0);else box(x1+p,z1+0.03,x1+p+w,z2-0.04,y,y+Math.min(hh,h/n-0.04),c,0);p+=w+0.004;if(rnd()<0.08)p+=0.12}}}
 function wardrobe(x1,z1,x2,z2,face){const m=std('#fff',{map:tex('wood',1,2),roughness:0.6});box(x1,z1,x2,z2,0,2.1,m,1);
  if(face[0]=='z'){const z=face[1]=='+'?z1-0.01:z2+0.01,n=Math.round((x2-x1)/0.5);for(let i=1;i<n;i++)box(x1+i*(x2-x1)/n-0.004,z-0.004,x1+i*(x2-x1)/n+0.004,z+0.004,0.02,2.08,std('#8d7a62'),0)}
  else{const x=face[1]=='-'?x1-0.01:x2+0.01,n=Math.round((z2-z1)/0.5);for(let i=1;i<n;i++)box(x-0.004,z1+i*(z2-z1)/n-0.004,x+0.004,z1+i*(z2-z1)/n+0.004,0.02,2.08,std('#8d7a62'),0)}}
@@ -361,17 +372,151 @@ function sofa(x1,z1,x2,z2){const f=std('#7d8a8f',{roughness:1}),c=std('#d9cbb0',
  box(x1+0.2,z1+0.3,x1+0.32,z1+0.75,0.52,0.9,c,0);box(x1+0.2,z2-0.75,x1+0.32,z2-0.3,0.52,0.9,c,0)}
 function chair(x,z,r){const m=std('#4f6b5a',{roughness:1});box(x-0.19,z-0.18,x+0.19,z+0.18,0.42,0.47,m,1);const bz=r?z+0.15:z-0.18;box(x-0.19,bz,x+0.19,bz+0.03,0.47,0.85,m,0);cyl(x,z,0.025,0,0.42,std('#666'),0)}
 // ---------- avatar ----------
-function makeAvatar(){const g=new THREE.Group(),skin=std('#e6c2a0'),shirt=std('#1fa9c9',{roughness:0.9}),pants=std('#2e3a45',{roughness:0.9}),hair=std('#2a211b');
- const add=(geo,m,x,y,z,parent)=>{const o=new THREE.Mesh(geo,m);o.position.set(x,y,z);(parent||g).add(o);return o};
- const leg=s=>{const p=new THREE.Group();p.position.set(0.09*s,0.86,0);g.add(p);add(new THREE.CylinderGeometry(0.065,0.055,0.82,12),pants,0,-0.41,0,p);add(new THREE.BoxGeometry(0.11,0.06,0.24),std('#222'),0,-0.84,-0.05,p);return p};
- const arm=s=>{const p=new THREE.Group();p.position.set(0.22*s,1.42,0);g.add(p);add(new THREE.CylinderGeometry(0.045,0.04,0.6,10),shirt,0,-0.3,0,p);add(new THREE.SphereGeometry(0.045,10,8),skin,0,-0.62,0,p);return p};
- limbs.lL=leg(-1);limbs.lR=leg(1);limbs.aL=arm(-1);limbs.aR=arm(1);
- add(new THREE.CylinderGeometry(0.2,0.16,0.6,16),shirt,0,1.15,0);add(new THREE.CylinderGeometry(0.17,0.17,0.1,16),pants,0,0.86,0);
- add(new THREE.CylinderGeometry(0.05,0.05,0.08,10),skin,0,1.47,0);add(new THREE.SphereGeometry(0.11,20,16),skin,0,1.58,0);
- add(new THREE.SphereGeometry(0.115,20,16,0,PI*2,0,PI/2),hair,0,1.6,0.01);
- add(new THREE.SphereGeometry(0.014,8,6),std('#222'),-0.04,1.6,-0.1);add(new THREE.SphereGeometry(0.014,8,6),std('#222'),0.04,1.6,-0.1);
- const ring=new THREE.Mesh(new THREE.RingGeometry(0.24,0.28,32),new THREE.MeshBasicMaterial({color:'#1fa9c9',transparent:true,opacity:0.7}));ring.rotation.x=-PI/2;ring.position.y=0.01;g.add(ring);
+function capsule(r1,r2,len,seg){const pts=[],n=6;for(let i=0;i<=n;i++){const a=-PI/2+i/n*PI/2;pts.push(new THREE.Vector2(Math.cos(a)*r2,Math.sin(a)*r2))}
+ for(let i=0;i<=n;i++){const a=i/n*PI/2;pts.push(new THREE.Vector2(Math.cos(a)*r1,len+Math.sin(a)*r1))}return new THREE.LatheGeometry(pts,seg||16)}
+function makeAvatar(){
+ const g=new THREE.Group(),skin=std('#e9c3a1',{roughness:0.7}),shirt=std('#2a8fb0',{roughness:0.85}),shirt2=std('#237a96',{roughness:0.85}),pants=std('#2b3440',{roughness:0.9}),
+  hair=std('#2b1f18',{roughness:0.8}),shoe=std('#f2f2f0',{roughness:0.5}),sole=std('#3a3a3a',{roughness:0.8}),dark=std('#1b1b1b',{roughness:0.4}),white=std('#ffffff',{roughness:0.3});
+ const M=(geo,m,x,y,z,p)=>{const o=new THREE.Mesh(geo,m);o.position.set(x,y,z);p.add(o);return o};
+ const J=(x,y,z,p)=>{const o=new THREE.Group();o.position.set(x,y,z);p.add(o);return o};
+ // shadow blob
+ const sh=new THREE.Mesh(new THREE.CircleGeometry(0.32,24),new THREE.MeshBasicMaterial({map:canvasTex(64,64,(c,w,h)=>{const gr=c.createRadialGradient(32,32,2,32,32,32);gr.addColorStop(0,'rgba(0,0,0,.45)');gr.addColorStop(1,'rgba(0,0,0,0)');c.fillStyle=gr;c.fillRect(0,0,w,h)}),transparent:true,depthWrite:false}));
+ sh.rotation.x=-PI/2;sh.position.y=0.006;g.add(sh);limbs.shadow=sh;
+ const hips=J(0,0.93,0,g);limbs.hips=hips;
+ // pelvis
+ const pel=M(new THREE.SphereGeometry(0.16,20,14),pants,0,0.0,0,hips);pel.scale.set(0.98,0.48,0.7);
+ M(new THREE.CylinderGeometry(0.162,0.158,0.05,20),std('#3b2a20',{roughness:0.6}),0,0.05,0,hips).scale.z=0.74;
+ // spine / chest
+ const spine=J(0,0.06,0,hips);limbs.spine=spine;
+ const torsoPts=[[0.15,0],[0.158,0.08],[0.175,0.2],[0.188,0.3],[0.182,0.38],[0.15,0.44],[0.07,0.47],[0.0,0.475]].map(p=>new THREE.Vector2(p[0],p[1]));
+ const torso=M(new THREE.LatheGeometry(torsoPts,22),shirt,0,0,0,spine);torso.scale.z=0.68;
+ M(new THREE.TorusGeometry(0.055,0.012,8,20),shirt2,0,0.462,0,spine).rotation.x=PI/2;
+ // neck & head
+ const neck=J(0,0.46,0,spine);M(new THREE.CylinderGeometry(0.045,0.05,0.09,12),skin,0,0.04,0,neck);
+ const head=J(0,0.09,0,neck);limbs.head=head;
+ const sk=M(new THREE.SphereGeometry(0.1,24,18),skin,0,0.1,0,head);sk.scale.set(0.92,1.1,1.0);
+ M(new THREE.SphereGeometry(0.068,16,12),skin,0,0.045,-0.025,head).scale.set(1,0.8,1);
+ const hr=M(new THREE.SphereGeometry(0.106,24,16,0,PI*2,0,PI*0.56),hair,0,0.115,0.006,head);hr.scale.set(0.95,1.05,1.04);
+ M(new THREE.SphereGeometry(0.1,20,12,0,PI*2,0,PI*0.5),hair,0,0.1,0.03,head).scale.set(0.93,1.0,1.0);
+ [-1,1].forEach(sd=>{M(new THREE.SphereGeometry(0.02,10,8),skin,0.092*sd,0.1,0.005,head).scale.set(0.6,1,1);
+  M(new THREE.SphereGeometry(0.014,10,8),white,0.033*sd,0.113,-0.088,head).scale.set(1.2,0.8,0.6);
+  M(new THREE.SphereGeometry(0.0085,8,6),dark,0.033*sd,0.112,-0.094,head);
+  const br=M(new THREE.BoxGeometry(0.03,0.006,0.008),hair,0.034*sd,0.138,-0.09,head);br.rotation.z=-0.12*sd});
+ M(new THREE.ConeGeometry(0.012,0.032,8),skin,0,0.088,-0.1,head).rotation.x=-PI/2;
+ M(new THREE.BoxGeometry(0.03,0.004,0.006),std('#a5574a'),0,0.06,-0.093,head);
+ // arms
+ const arm=sd=>{const sj=J(0.185*sd,0.405,0,spine);M(new THREE.SphereGeometry(0.052,14,10),shirt,0,-0.005,0,sj).scale.set(0.9,0.85,0.9);
+  const ua=M(capsule(0.05,0.044,0.25),shirt,0,0,0,sj);ua.rotation.x=PI;
+  const el=J(0,-0.27,0,sj);const fa=M(capsule(0.04,0.034,0.22),skin,0,0,0,el);fa.rotation.x=PI;
+  M(new THREE.CylinderGeometry(0.048,0.046,0.06,12),shirt2,0,-0.0,0,el);
+  const wr=J(0,-0.245,0,el);const hd=M(new THREE.SphereGeometry(0.042,12,10),skin,0,-0.04,0,wr);hd.scale.set(0.7,1.15,0.9);
+  M(new THREE.SphereGeometry(0.018,8,6),skin,0,-0.02,-0.03,wr);
+  return{sj,el,wr}};
+ limbs.L=arm(-1);limbs.R=arm(1);
+ // legs
+ const leg=sd=>{const hj=J(0.088*sd,-0.03,0,hips);const th=M(capsule(0.072,0.058,0.38),pants,0,0,0,hj);th.rotation.x=PI;
+  const kn=J(0,-0.43,0,hj);const sn=M(capsule(0.055,0.045,0.36),pants,0,0,0,kn);sn.rotation.x=PI;
+  const an=J(0,-0.42,0,kn);const sb=M(new THREE.BoxGeometry(0.1,0.035,0.26),sole,0,-0.055,-0.04,an);
+  const sh1=M(new THREE.SphereGeometry(0.06,14,10),shoe,0,-0.03,-0.05,an);sh1.scale.set(0.85,0.6,2.0);
+  M(new THREE.CylinderGeometry(0.048,0.052,0.05,12),shoe,0,-0.01,0.01,an);
+  return{hj,kn,an}};
+ limbs.LL=leg(-1);limbs.RL=leg(1);
+ g.traverse(o=>{if(o.isMesh)o.castShadow=false});
  return g}
+// ---------- realistic character (glTF with motion-captured clips) ----------
+const CH={ok:false};
+// Motion-captured rig (idle/walk/run) dressed as a casual young Asian man: body parts are attached to the rig's bones.
+function loadCharacter(){if(!THREE.GLTFLoader)return;
+ new THREE.GLTFLoader().load('models/rig.glb',ga=>{const m=ga.scene;const B={};
+  m.traverse(o=>{if(o.isBone)B[o.name.replace(/^mixamorig:?/,'')]=o;if(o.isMesh)o.visible=false});
+  if(!B.Hips||!B.Head||!B.LeftUpLeg){return}
+  const sv={p:avatar.position.clone(),r:avatar.rotation.y,v:avatar.visible};avatar.position.set(0,0,0);avatar.rotation.y=0;
+  const holder=new THREE.Group();holder.add(m);avatar.add(holder);avatar.updateMatrixWorld(true);
+  const W=b=>b.getWorldPosition(new THREE.Vector3());
+  // scale to 1.72 m and face -Z
+  let top=B.HeadTop_End?W(B.HeadTop_End):W(B.Head).add(new THREE.Vector3(0,0.18,0)),ft=W(B.LeftToeBase||B.LeftFoot);
+  m.scale.multiplyScalar(1.70/(top.y-ft.y));avatar.updateMatrixWorld(true);ft=W(B.LeftToeBase||B.LeftFoot);m.position.y-=ft.y-0.025;
+  if(W(B.LeftArm).x>W(B.RightArm).x)holder.rotation.y=PI;avatar.updateMatrixWorld(true);
+  const skin=std('#e9c6a3',{roughness:0.62}),shirt=std('#f3f1ec',{roughness:0.9}),jeans=std('#3f5b82',{roughness:0.85}),hair=std('#16110e',{roughness:0.55}),
+   shoe=std('#f7f7f5',{roughness:0.45}),sole=std('#9a9fa3',{roughness:0.7}),dark=std('#1a1512',{roughness:0.3}),white=std('#fbfbfb',{roughness:0.3}),lip=std('#c98f7e',{roughness:0.6}),belt=std('#3a2c22',{roughness:0.5});
+  const UP=new THREE.Vector3(0,1,0);
+  const seg=(bone,a,b,r1,r2,mat,from=0,to=1,sx=1,sz=1)=>{const d=b.clone().sub(a),L=d.length(),pa=a.clone().addScaledVector(d,from),len=L*(to-from);
+   const g=capsule(r1,r2,Math.max(0.001,len),18);const me=new THREE.Mesh(g,mat);me.scale.set(sx,1,sz);
+   me.quaternion.setFromUnitVectors(UP,d.clone().normalize());me.position.copy(pa);
+   const r=new THREE.Group();r.add(me);bone.attach(r);return me};
+  const blob=(bone,c,sx,sy,sz,mat,q)=>{const me=new THREE.Mesh(new THREE.SphereGeometry(1,24,18),mat);me.scale.set(sx,sy,sz);me.position.copy(c);if(q)me.quaternion.copy(q);bone.attach(me);return me};
+  const P=n=>W(B[n]);
+  ['Left','Right'].forEach(sd=>{
+   const ua=P(sd+'Arm'),fa=P(sd+'ForeArm'),ha=P(sd+'Hand'),hm=B[sd+'HandMiddle1']?P(sd+'HandMiddle1'):ha.clone().add(ha.clone().sub(fa).setLength(0.09));
+   seg(B[sd+'Arm'],ua,fa,0.058,0.054,shirt,-0.05,0.42);seg(B[sd+'Arm'],ua,fa,0.045,0.04,skin,0.35,1.0);
+   seg(B[sd+'ForeArm'],fa,ha,0.038,0.03,skin,0,1);
+   const hd=seg(B[sd+'Hand'],ha,hm.clone().add(hm.clone().sub(ha).multiplyScalar(0.7)),0.034,0.026,skin,0.05,1,1.25,0.62);
+   const ul=P(sd+'UpLeg'),lg=P(sd+'Leg'),fo=P(sd+'Foot'),tb=B[sd+'ToeBase']?P(sd+'ToeBase'):fo.clone().add(new THREE.Vector3(0,-0.05,-0.12));
+   seg(B[sd+'UpLeg'],ul,lg,0.078,0.058,jeans,-0.02,0.98);seg(B[sd+'Leg'],lg,fo,0.057,0.047,jeans,0.0,0.97);
+   // sneaker: from heel to toe tip
+   const heel=fo.clone().add(new THREE.Vector3(0,-0.075,0)),toe=tb.clone().add(tb.clone().sub(fo).setY(0).setLength(0.07));toe.y=heel.y=0.035;
+   const heel2=heel.clone().add(heel.clone().sub(toe).setLength(0.05));
+   seg(B[sd+'Foot'],heel2,toe,0.05,0.042,shoe,0,1,1.05,0.8);seg(B[sd+'Foot'],heel2.clone().setY(0.012),toe.clone().setY(0.012),0.046,0.04,sole,0,1,1.12,0.55)});
+  // torso
+  const hp=P('Hips'),sp=P('Spine'),s2=P('Spine2'),nk=P('Neck'),hd=P('Head'),la=P('LeftArm'),ra=P('RightArm');
+  blob(B.Hips,hp.clone().add(new THREE.Vector3(0,-0.045,0)),0.158,0.125,0.112,jeans);
+  seg(B.Spine,hp.clone().add(new THREE.Vector3(0,0.0,0)),s2,0.158,0.15,shirt,0,1,1,0.72);
+  seg(B.Spine2,s2.clone().add(new THREE.Vector3(0,-0.06,0)),nk,0.158,0.1,shirt,0,0.9,1,0.64);
+  seg(B.Spine2,la.clone().add(new THREE.Vector3(0,-0.01,0)),ra.clone().add(new THREE.Vector3(0,-0.01,0)),0.055,0.055,shirt,0.1,0.9,1,0.9);
+  seg(B.Neck,nk.clone().add(new THREE.Vector3(0,-0.03,0)),hd.clone().add(new THREE.Vector3(0,0.03,0)),0.048,0.045,skin,0,1);
+  // head
+  const hc=hd.clone().add(new THREE.Vector3(0,0.1,0.0)),F=-1;// forward is -Z
+  blob(B.Head,hc,0.094,0.118,0.104,skin);
+  blob(B.Head,hc.clone().add(new THREE.Vector3(0,-0.045,F*0.022)),0.07,0.06,0.07,skin);
+  const hr=new THREE.Mesh(new THREE.SphereGeometry(1,28,18,0,PI*2,0,PI*0.47),hair);hr.scale.set(0.099,0.118,0.109);hr.position.copy(hc.clone().add(new THREE.Vector3(0,0.02,0.006)));B.Head.attach(hr);
+  blob(B.Head,hc.clone().add(new THREE.Vector3(0,0.02,0.035)),0.092,0.1,0.075,hair);
+  [-0.035,0,0.035].forEach((x,i)=>{const bg=blob(B.Head,hc.clone().add(new THREE.Vector3(x,0.06-(i==1?0.004:0),F*0.075)),0.04,0.017,0.03,hair);bg.rotation.x=0.5;bg.rotation.z=-x*4});
+  [-1,1].forEach(x=>{blob(B.Head,hc.clone().add(new THREE.Vector3(0.092*x,-0.006,0.004)),0.013,0.026,0.013,skin);
+   blob(B.Head,hc.clone().add(new THREE.Vector3(0.033*x,0.004,F*0.094)),0.014,0.0075,0.006,white);
+   blob(B.Head,hc.clone().add(new THREE.Vector3(0.033*x,0.004,F*0.099)),0.0072,0.0072,0.004,dark);
+   const br=blob(B.Head,hc.clone().add(new THREE.Vector3(0.034*x,0.027,F*0.098)),0.02,0.0045,0.006,hair);br.rotation.z=0.1*x});
+  blob(B.Head,hc.clone().add(new THREE.Vector3(0,-0.022,F*0.104)),0.011,0.02,0.013,skin);
+  blob(B.Head,hc.clone().add(new THREE.Vector3(0,-0.06,F*0.094)),0.019,0.005,0.006,lip);
+  avatar.position.copy(sv.p);avatar.rotation.y=sv.r;
+  avatar.children.forEach(c=>{if(c!==limbs.shadow&&c!==holder)c.visible=false});
+  CH.holder=holder;CH.mixer=new THREE.AnimationMixer(m);
+  const find=n=>ga.animations.find(a=>a.name.toLowerCase()==n);
+  [['Idle','idle'],['Walk','walk'],['Run','run']].forEach(([k,n])=>{const c=find(n);if(!c)return;const tr=c.tracks.filter(t=>!/Hips\.position$/.test(t.name)||true);
+   const a=CH.mixer.clipAction(new THREE.AnimationClip(c.name,c.duration,tr));a.play();a.setEffectiveWeight(k=='Idle'?1:0);CH[k]=a});
+  CH.ok=!!(CH.Idle&&CH.Walk)},undefined,()=>{});}
+function animateChar(dt,walk,run){if(!CH.ok)return;
+ const air=AN.air;CH.Idle.setEffectiveWeight((1-walk)*(1-air));CH.Walk.setEffectiveWeight(walk*(1-run)*(1-air)+air*0.0);if(CH.Run)CH.Run.setEffectiveWeight(Math.max(run*walk,air));
+ CH.Walk.setEffectiveTimeScale(Math.max(0.6,Math.min(1.6,AN.v/1.25)));if(CH.Run)CH.Run.setEffectiveTimeScale(air>0.5?0.15:Math.max(0.8,Math.min(1.4,AN.v/2.6)));
+ CH.mixer.update(dt)}
+// ---------- animation ----------
+const AN={v:0,walk:0,run:0,air:0,t:0,bodyYaw:0};
+const lp=(a,b,k)=>a+(b-a)*k;
+function setR(o,x,y,z,k){o.rotation.x=lp(o.rotation.x,x,k);o.rotation.y=lp(o.rotation.y,y,k);o.rotation.z=lp(o.rotation.z,z,k)}
+function animate(dt,dist){
+ AN.t+=dt;const v=dist/Math.max(dt,1e-4);AN.v=lp(AN.v,v,Math.min(1,dt*10));
+ const walk=Math.min(1,AN.v/1.2),run=Math.max(0,Math.min(1,(AN.v-1.6)/0.9)),air=A.y>0.01||A.vy>0?1:0;AN.air=lp(AN.air,air,Math.min(1,dt*14));
+ A.phase+=dist*PI/(0.62+0.38*run);
+ const p=A.phase,k=Math.min(1,dt*14),sw=Math.sin(p),cw=Math.cos(p);
+ const tA=(0.42+0.32*run)*walk,kA=(0.55+0.6*run)*walk,aA=(0.32+0.45*run)*walk;
+ const breath=Math.sin(AN.t*1.8)*0.015*(1-walk);
+ const L=limbs;
+ // legs
+ const legPose=(lg,ph)=>{const s1=Math.sin(ph),c1=Math.cos(ph);let th=s1*tA,kn=-(0.06+kA*Math.max(0,c1)*0.9+0.12*walk*Math.max(0,-s1)),an=-(th+kn)*0.55+0.15*walk*Math.max(0,-c1);
+  if(AN.air>0.01){th=lp(th,0.55,AN.air);kn=lp(kn,-1.05,AN.air);an=lp(an,0.3,AN.air)}setR(lg.hj,th,0,0,k);setR(lg.kn,kn,0,0,k);setR(lg.an,an,0,0,k)};
+ legPose(L.LL,p);legPose(L.RL,p+PI);
+ // arms (opposite to legs)
+ const armPose=(ar,ph,sd)=>{const s1=Math.sin(ph);let sh=s1*aA,el=0.18+0.25*walk*Math.max(0,s1)+1.05*run,z=0.07*sd+0.03*sd*Math.sin(AN.t*1.8)*(1-walk);
+  if(AN.air>0.01){sh=lp(sh,-0.4,AN.air);z=lp(z,0.9*sd,AN.air);el=lp(el,0.5,AN.air)}setR(ar.sj,sh,0,z,k);setR(ar.el,el,0,0,k);setR(ar.wr,0.1,0,0,k)};
+ armPose(L.L,p+PI,-1);armPose(L.R,p,1);
+ // body
+ const bob=-Math.abs(Math.cos(p))*0.035*walk*(1+run)+0.018*walk+breath*0.3;
+ L.hips.position.y=lp(L.hips.position.y,0.93+bob-0.1*AN.air,k);
+ setR(L.hips,0,sw*0.1*walk,cw*0.03*walk,k);
+ setR(L.spine,0.04+0.2*run+breath+0.1*AN.air,-sw*0.16*walk,-cw*0.025*walk,k);
+ setR(L.head,-0.05*run-(mode=='third'?A.pitch*0.25:0),sw*0.06*walk,0,k);
+ L.shadow.scale.setScalar(1-Math.min(0.5,A.y*0.8));L.shadow.position.y=0.006-A.y;
+ animateChar(dt,walk,run);
+}
 // ---------- collision ----------
 const R=0.18;
 function inside(x,z){return(x>-0.1&&x<4.3&&z>0.05&&z<11.97)||(x>CORR.x1+0.05&&x<CORR.x2-0.05&&z>11.9&&z<CORR.z2)||(x>CAR.x1+0.02&&x<CAR.x2-0.02&&z>13.9&&z<CAR.z2-0.02)}
@@ -416,18 +561,18 @@ function step(dt){
  if(G.ed1){const o=ease(elev.t)*0.58;G.ed1.position.x=-6.2+o-CX;G.ed2.position.x=-6.8-o-CX}
  // doors
  let moved=false;doors.forEach(d=>{if(d.t!==d.goal){const nt=Math.max(0,Math.min(1,d.t+Math.sign(d.goal-d.t)*dt*1.6));const old=d.t;d.t=nt;if(segDist(A.x,A.z,doorSeg(d))<R+0.02){d.t=old;d.goal=old<0.5?0:1;toast('人擋到門了，先退一步')}moved=true}});if(moved)setDoors();
- let f=0,s=0,turn=0;
+ const ox=A.x,oz=A.z;let f=0,s=0,turn=0;
  if(keys.w||keys['arrowup'])f+=1;if(keys.s||keys['arrowdown'])f-=1;if(keys.a)s-=1;if(keys.d)s+=1;if(keys['arrowleft'])turn+=1;if(keys['arrowright'])turn-=1;
  f+=-joy.y;s+=joy.x*(mode=='first'?1:0.6);if(mode=='third')turn-=joy.x*0.9;
  A.yaw+=turn*1.9*dt;
  const sp=(keys.shift?2.6:1.35)*dt,mag=Math.min(1,Math.hypot(f,s));
  if(mag>0.05){const fx=-Math.sin(A.yaw),fz=-Math.cos(A.yaw),rx=Math.cos(A.yaw),rz=-Math.sin(A.yaw);
   let dx=(fx*f+rx*s),dz=(fz*f+rz*s);const l=Math.hypot(dx,dz);dx=dx/l*sp*mag;dz=dz/l*sp*mag;
-  const h1=hit(A.x+dx,A.z);if(!h1)A.x+=dx;const h2=hit(A.x,A.z+dz);if(!h2)A.z+=dz;if(h1&&h2)toast('撞到：'+h1);A.phase+=sp*7;A.moving=Math.min(1,A.moving+dt*6)}else A.moving=Math.max(0,A.moving-dt*6);
+  const h1=hit(A.x+dx,A.z);if(!h1)A.x+=dx;const h2=hit(A.x,A.z+dz);if(!h2)A.z+=dz;if(h1&&h2)toast('撞到：'+h1)}
  // jump
  const [hh,why,zn]=ceilingAt(A.x,A.z);headHH=hh;
  if(A.y>0||A.vy>0){A.vy-=9.8*dt;A.y+=A.vy*dt;if(A.y+1.72>hh){A.y=hh-1.72;if(A.vy>0){A.vy=0;toast('撞到頭！頭上只有 '+hh.toFixed(2)+' m')}}if(A.y<=0){A.y=0;A.vy=0}}
- const sw=Math.sin(A.phase)*0.55*A.moving;limbs.lL.rotation.x=sw;limbs.lR.rotation.x=-sw;limbs.aL.rotation.x=-sw*0.8;limbs.aR.rotation.x=sw*0.8;
+ animate(dt,Math.hypot(A.x-ox,A.z-oz));
  avatar.position.set(A.x-CX,A.y,A.z-CZ);avatar.rotation.y=A.yaw;
  if(mode=='first'){avatar.visible=false;cam.position.set(A.x-CX,1.6+A.y,A.z-CZ);cam.rotation.order='YXZ';cam.rotation.set(A.pitch,A.yaw,0)}
  else if(mode=='third'){const bx=Math.sin(A.yaw),bz=Math.cos(A.yaw),hy=1.72+(-A.pitch)*0.9;let d=1.9;
@@ -521,7 +666,7 @@ function init(){
  for(let i=0;i<70;i++){const w=6+rnd()*14,d=6+rnd()*14,hh=8+rnd()*60,x=(rnd()-.5)*220,z=-20-rnd()*160;if(Math.abs(x)<10&&z>-35)continue;
   const b=new THREE.Mesh(new THREE.BoxGeometry(w,hh,d),std(['#d4d9dc','#c8cdd0','#e2e0da','#bcc4c8'][i%4],{roughness:0.9}));b.position.set(x,-22+hh/2,z);G.out.add(b)}
  const river=new THREE.Mesh(new THREE.PlaneGeometry(600,40),std('#7fa6b3',{roughness:0.3}));river.rotation.x=-PI/2;river.position.set(0,-21.9,-200);G.out.add(river);
- avatar=makeAvatar();scene.add(avatar);
+ avatar=makeAvatar();scene.add(avatar);loadCharacter();
  ctl=new THREE.OrbitControls(cam,ren.domElement);ctl.enableDamping=true;ctl.dampingFactor=0.12;ctl.maxPolarAngle=PI*0.495;ctl.enabled=false;
  build();ready=true;$('#load').remove();restart();setMode('third');
  new ResizeObserver(()=>{const w=el.clientWidth,h=el.clientHeight;cam.aspect=w/h;setFov();ren.setSize(w,h)}).observe(el);
