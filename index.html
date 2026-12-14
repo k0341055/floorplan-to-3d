@@ -7,7 +7,7 @@
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="theme-color" content="#14232a">
 <title>晴空大地 室內漫遊</title>
-<meta name="claude:search" content="一戶三房小坪數住宅的 3D 室內漫遊遊戲。從電梯出來，操控人偶走過梯廳、找到標示我家的門、開門進屋，可切換背後跟隨的第三人稱或第一人稱，能開關每一扇門、跳躍、走到陽台。依平面圖等比例重建，有地磚、家具、彩色牆面與天花板，顯示頭頂到天花板或樑的距離，下方可調樓高並列出各空間尺寸。">
+<meta name="claude:search" content="一戶小坪數住宅（可切換兩房／三房）的 3D 室內漫遊遊戲。從電梯出來，操控人偶走過梯廳、找到標示我家的門、開門進屋，可切換背後跟隨的第三人稱或第一人稱，能開關每一扇門、跑步、走到陽台。依平面圖等比例重建，有地磚、家具、彩色牆面與天花板，顯示頭頂到天花板或樑的距離，下方可調樓高並列出各空間尺寸。">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@400;500;700&display=swap" rel="stylesheet">
 <style>
@@ -58,7 +58,8 @@ header p{margin:6px 0 0;color:var(--mute);max-width:72ch}
 .jy i{position:absolute;left:50%;top:50%;width:52px;height:52px;margin:-26px;border-radius:50%;background:#ffffffd0;box-shadow:0 2px 6px #0004}
 .pad{position:absolute;right:18px;bottom:18px;display:flex;flex-direction:column;align-items:flex-end;gap:10px}
 .pad button{border:0;cursor:pointer;color:#fff;box-shadow:0 2px 8px #0005;touch-action:manipulation}
-#jump{width:72px;height:72px;border-radius:50%;background:#14232ad0;font-size:17px;font-weight:700;border:2px solid #ffffff88}
+#run[aria-pressed=true]{background:#1fa9c9;border-color:#fff}
+#run{width:72px;height:72px;border-radius:50%;background:#14232ad0;font-size:17px;font-weight:700;border:2px solid #ffffff88}
 #act{min-height:56px;padding:0 20px;border-radius:28px;background:#f2b705;color:#14232a;font-size:17px;font-weight:700;display:none}
 #act.on{display:block}
 .help{position:absolute;left:12px;top:62px;transition:opacity .6s;font-size:13px;color:#fff;background:#14232a99;padding:4px 10px;border-radius:8px;pointer-events:none;max-width:34%}
@@ -92,9 +93,9 @@ body.ffs .pad{bottom:max(18px,env(safe-area-inset-bottom));right:max(18px,env(sa
 <button id="fs">全螢幕</button>
 </div>
 <div class="jy" id="jy" role="application" aria-label="移動搖桿"><i></i></div>
-<div class="pad"><button id="act">開門</button><button id="jump" aria-label="跳">跳</button></div>
+<div class="pad"><button id="act">開門</button><button id="run" aria-label="跑" aria-pressed="false">跑</button></div>
 <div id="hud"><b id="hudR">電梯</b><span id="hudH">頭頂淨高</span></div>
-<div class="help" id="help">W A S D 移動・← → 轉身・Shift 跑・空白鍵跳・E 開關門・拖曳畫面轉頭</div>
+<div class="help" id="help">W A S D 移動・← → 轉身・Shift 或空白鍵 跑・E 開關門・拖曳畫面轉頭</div>
 <div id="toast"></div>
 <div id="load">3D 場景載入中…</div>
 </section>
@@ -441,14 +442,15 @@ let tT=0;function toast(n,ok){const t=$('#toast');t.textContent=n;t.classList.to
 let near=null;
 function findNear(){let best=null,bd=1.15;for(const d of DA()){const c=doorCenter(d),dd=Math.hypot(A.x-c[0],A.z-c[1]);if(dd<bd){bd=dd;best=d}}return best}
 function interact(){if(!near)return;near.goal=near.goal>0.5?0:1;if(near.main&&near.goal==1)toast('歡迎回家！',1)}
+let RUN=false;function toggleRun(){RUN=!RUN;$('#run').setAttribute('aria-pressed',RUN);toast(RUN?'跑步中，再按一次恢復走路':'恢復走路',1)}
 function jump(){if(A.y<=0.001){A.vy=3.0}}
 function restart(){A.x=-6.5;A.z=15.25;A.yaw=0;A.y=0;A.vy=0;elev.t=0;elev.goal=0;elev.timer=0.7;doors.forEach(d=>{d.t=0;d.goal=0});if(ready){setDoors();setMode(mode=='orbit'?'third':mode)}}
 // ---------- input ----------
 const keys={},joy={x:0,y:0};let stageActive=true;
-addEventListener('keydown',e=>{if(/INPUT|TEXTAREA/.test(e.target.tagName))return;const k=e.key.toLowerCase();if(mode!='orbit'&&stageActive){if(k=='e'||k=='enter'){if(!e.repeat)interact();e.preventDefault()}if(k==' '){jump();e.preventDefault()}if(['arrowup','arrowdown','arrowleft','arrowright'].includes(k))e.preventDefault()}keys[k]=true});
+addEventListener('keydown',e=>{if(/INPUT|TEXTAREA/.test(e.target.tagName))return;const k=e.key.toLowerCase();if(mode!='orbit'&&stageActive){if(k=='e'||k=='enter'){if(!e.repeat)interact();e.preventDefault()}if(k==' '){if(!e.repeat)toggleRun();e.preventDefault()}if(['arrowup','arrowdown','arrowleft','arrowright'].includes(k))e.preventDefault()}keys[k]=true});
 addEventListener('keyup',e=>{keys[e.key.toLowerCase()]=false});
 addEventListener('pointerdown',e=>{stageActive=$('#stage').contains(e.target)});
-$('#act').addEventListener('click',interact);$('#jump').addEventListener('click',jump);$('#restart').addEventListener('click',restart);
+$('#act').addEventListener('click',interact);$('#run').addEventListener('click',toggleRun);$('#restart').addEventListener('click',restart);
 {const jy=$('#jy'),kn=jy.querySelector('i');let id=null;
  const upd=e=>{const r=jy.getBoundingClientRect();let dx=(e.clientX-r.left-r.width/2)/(r.width/2),dy=(e.clientY-r.top-r.height/2)/(r.height/2);const l=Math.hypot(dx,dy);if(l>1){dx/=l;dy/=l}joy.x=dx;joy.y=dy;kn.style.transform=`translate(${dx*36}px,${dy*36}px)`};
  jy.addEventListener('pointerdown',e=>{id=e.pointerId;jy.setPointerCapture(id);upd(e);e.stopPropagation()});
@@ -475,7 +477,7 @@ function step(dt){
  if(keys.w||keys['arrowup'])f+=1;if(keys.s||keys['arrowdown'])f-=1;if(keys.a)s-=1;if(keys.d)s+=1;if(keys['arrowleft'])turn+=1;if(keys['arrowright'])turn-=1;
  f+=-joy.y;s+=joy.x*(mode=='first'?1:0.6);if(mode=='third')turn-=joy.x*0.9;
  A.yaw+=turn*1.9*dt;
- const sp=(keys.shift?2.6:1.35)*dt,mag=Math.min(1,Math.hypot(f,s));
+ const sp=(keys.shift||RUN?3.2:1.35)*dt,mag=Math.min(1,Math.hypot(f,s));
  if(mag>0.05){const fx=-Math.sin(A.yaw),fz=-Math.cos(A.yaw),rx=Math.cos(A.yaw),rz=-Math.sin(A.yaw);
   let dx=(fx*f+rx*s),dz=(fz*f+rz*s);const l=Math.hypot(dx,dz);dx=dx/l*sp*mag;dz=dz/l*sp*mag;
   const h1=hit(A.x+dx,A.z);if(!h1)A.x+=dx;const h2=hit(A.x,A.z+dz);if(!h2)A.z+=dz;if(h1&&h2)toast('撞到：'+h1)}
@@ -546,7 +548,7 @@ function setMode(m){mode=m;$('#stage').classList.toggle('walk',m!='orbit');docum
  $('#slabBtn').style.display=m=='orbit'?'':'none';applyVis();
  if(m=='orbit'){cam.rotation.order='XYZ';const k=cam.aspect<0.8?1.75:1;cam.position.set(6.5*k,16*k,13*k);ctl.target.set(-1.0,0.3,2.0);ctl.update()}
  else{A.pitch=-0.05;if(m=='third'){camD=1.9;cam.position.set(A.x-CX+Math.sin(A.yaw)*1.9,1.75,A.z-CZ+Math.cos(A.yaw)*1.9)}}
- {const hp=$('#help');hp.style.opacity=1;clearTimeout(hp._t);hp._t=setTimeout(()=>hp.style.opacity=0,9000)}$('#help').textContent=m=='orbit'?'拖曳旋轉・滾輪或雙指縮放・右鍵拖曳平移':'W A S D 移動・← → 轉身・Shift 跑・空白鍵跳・E 開關門・拖曳畫面轉頭'}
+ {const hp=$('#help');hp.style.opacity=1;clearTimeout(hp._t);hp._t=setTimeout(()=>hp.style.opacity=0,9000)}$('#help').textContent=m=='orbit'?'拖曳旋轉・滾輪或雙指縮放・右鍵拖曳平移':'W A S D 移動・← → 轉身・Shift 或空白鍵 跑・E 開關門・拖曳畫面轉頭'}
 document.querySelectorAll('[data-v]').forEach(b=>b.addEventListener('click',()=>setMode(b.dataset.v)));
 document.querySelectorAll('[data-t]').forEach(b=>b.addEventListener('click',()=>{const k=b.dataset.t;st[k]=!st[k];b.setAttribute('aria-pressed',st[k]);if(ready)build()}));
 function fsLabel(){const on=!!document.fullscreenElement||document.body.classList.contains('ffs');$('#fs').textContent=on?'結束全螢幕':'全螢幕'}
